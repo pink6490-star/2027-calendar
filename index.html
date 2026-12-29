@@ -649,6 +649,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
 .marathon-targets ul{list-style:none;margin:6px 0 0;padding:0}
 .marathon-targets li{padding:7px 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
 .marathon-targets li span{color:var(--text-2);font-size:12px}
+.marathon-edit-form label{font-weight:650}
+.marathon-edit-form input,.marathon-edit-form select,.marathon-edit-form textarea{box-sizing:border-box;width:100%;padding:8px;color:var(--text);border:1px solid var(--border);border-radius:6px;background:#fff;font:inherit}
 </style>
 
 <!-- ===== Password Gate (added 2026-10-12) ===== -->
@@ -741,7 +743,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
       <h1>2027 주요 이슈 캘린더</h1>
     </div>
     <div class="header-right">
-      <a class="btn-list" href="https://luux-team-issue-calendar.rosy-fern-4230.chatgpt.site/">팀 캘린더에서 컨택 기록 편집</a>
       <button class="btn-list" data-action="open-list">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
         <span class="bl-text">전체 이슈 리스트 확인하기<small><b class="num" id="listBtnCount"></b>건 · 한 번에 모아 보기</small></span>
@@ -2159,6 +2160,84 @@ const MARATHON_TARGETS = {
   ]
 };
 const MARATHON_TARGET_BY_ID = new Map(Object.values(MARATHON_TARGETS).flat().map(target => [target.id, target]));
+const marathonEditParams = new URLSearchParams(location.hash.slice(1));
+const marathonEditKey = marathonEditParams.get("marathon-edit");
+const marathonApi = "https://luux-team-issue-calendar.rosy-fern-4230.chatgpt.site/api/contacts/";
+let marathonEditEnabled = false;
+function marathonContactRequest(id, options = {}) {
+  return fetch(marathonApi + id, {...options, credentials:"omit", headers:{
+    ...options.headers, Authorization:"Bearer " + marathonEditKey
+  }});
+}
+async function renderMarathonContactForm(target) {
+  const host = $("pBody");
+  const form = document.createElement("form");
+  form.className = "fields marathon-edit-form";
+  form.innerHTML = `<dt>제안 대회</dt><dd>${esc(target.race)}</dd>
+    <dt>후원·제안 상태</dt><dd>${esc(target.status)}</dd>
+    <label for="marStatus">컨택 상태</label><select id="marStatus" name="status">${["미기록","컨택 전","진행 중","보류","종료"].map(status => `<option>${status}</option>`).join("")}</select>
+    <label for="marLast">최근 컨택일</label><input id="marLast" name="lastContact" type="date">
+    <label for="marResult">컨택 결과</label><textarea id="marResult" name="result" rows="4" maxlength="2000"></textarea>
+    <label for="marNext">다음 연락 예정일</label><input id="marNext" name="nextContact" type="date">
+    <div></div><div><button type="submit" class="chip on" disabled>저장</button></div>
+    <p role="status" style="grid-column:1/-1">기록을 불러오는 중입니다.</p>`;
+  host.replaceChildren(form);
+  const message = form.querySelector('[role="status"]');
+  const save = form.querySelector('[type="submit"]');
+  let revision;
+  try {
+    const response = await marathonContactRequest(target.id);
+    if (!response.ok) throw Error();
+    const record = await response.json();
+    revision = record.revision;
+    for (const key of ["status", "lastContact", "result", "nextContact"]) form.elements[key].value = record[key];
+    message.textContent = "";
+    save.disabled = false;
+  } catch {
+    message.textContent = "기록을 불러오지 못했어요. 패널을 다시 열어주세요.";
+    return;
+  }
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    save.disabled = true;
+    message.textContent = "저장 중입니다.";
+    try {
+      const body = JSON.stringify({...Object.fromEntries(new FormData(form)), revision});
+      const response = await marathonContactRequest(target.id,{method:"PUT",headers:{"Content-Type":"application/json"},body});
+      if (response.status === 409) throw Error("다른 팀원이 먼저 저장했어요. 패널을 다시 열어 최신 기록을 확인해주세요.");
+      if (!response.ok) throw Error("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
+      const record = await response.json();
+      revision = record.revision;
+      target.contactStatus = record.status;
+      document.querySelectorAll(`[data-marathon-target="${target.id}"]`).forEach(button => {
+        const badge = button.parentElement.querySelector(".ct-badge");
+        if (!badge) return;
+        badge.textContent = record.status;
+        badge.className = "ct-badge ct-" + ({"진행 중":"active","보류":"hold","종료":"closed"}[record.status] || "new");
+      });
+      message.textContent = "저장했습니다.";
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      save.disabled = false;
+    }
+  });
+}
+async function openMarathonEditLink() {
+  if (!/^[0-9a-f]{64}$/.test(marathonEditKey || "")) return;
+  const id = Number(marathonEditParams.get("company")) || 31;
+  if (!MARATHON_TARGET_BY_ID.has(id)) return;
+  try {
+    const response = await marathonContactRequest(id);
+    if (!response.ok) return;
+    marathonEditEnabled = true;
+    document.documentElement.classList.add("auth-ok");
+    document.querySelector('[data-view="marathon"]').click();
+    openMarathonTarget(id);
+  } catch {
+    // The normal calendar entry remains available if the shared editor is offline.
+  }
+}
 function openMarathonTarget(id) {
   const target = MARATHON_TARGET_BY_ID.get(Number(id));
   if (!target) return;
@@ -2175,6 +2254,7 @@ function openMarathonTarget(id) {
   $("pHead").innerHTML = `<button class="p-close" data-action="close" aria-label="닫기">✕</button><div class="p-co">${esc(target.company)}</div><div class="p-title">${esc(target.industry)} · 마라톤</div>`;
   $("pBody").innerHTML = `<div class="p-sec">컨택 기록</div><dl class="fields">${fields.map(([label, value]) =>
     `<dt>${esc(label)}</dt><dd>${label === "컨택 상태" ? `<span class="ct-badge ct-${statusClass}">${esc(value)}</span>` : esc(value)}</dd>`).join("")}</dl>`;
+  if (marathonEditEnabled) renderMarathonContactForm(target);
   $("pBody").scrollTop = 0;
   showPanel();
 }
@@ -2365,5 +2445,6 @@ loadAgencyOverrides();
 })();
 </script>
 
+<script>openMarathonEditLink();</script>
 </body>
 </html>
