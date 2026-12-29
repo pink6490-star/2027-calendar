@@ -651,6 +651,9 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
 .marathon-targets li span{color:var(--text-2);font-size:12px}
 .marathon-edit-form label{font-weight:650}
 .marathon-edit-form input,.marathon-edit-form select,.marathon-edit-form textarea{box-sizing:border-box;width:100%;padding:8px;color:var(--text);border:1px solid var(--border);border-radius:6px;background:#fff;font:inherit}
+.marathon-history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.marathon-edit-form{padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px}
+[data-contact-list] .contact-box{margin-bottom:8px}
 </style>
 
 <!-- ===== Password Gate (added 2026-10-12) ===== -->
@@ -2171,57 +2174,84 @@ function marathonContactRequest(id, options = {}) {
 }
 async function renderMarathonContactForm(target) {
   const host = $("pBody");
-  const form = document.createElement("form");
-  form.className = "fields marathon-edit-form";
-  form.innerHTML = `<dt>제안 대회</dt><dd>${esc(target.race)}</dd>
-    <dt>후원·제안 상태</dt><dd>${esc(target.status)}</dd>
-    <label for="marStatus">컨택 상태</label><select id="marStatus" name="status">${["미기록","컨택 전","진행 중","보류","종료"].map(status => `<option>${status}</option>`).join("")}</select>
-    <label for="marLast">최근 컨택일</label><input id="marLast" name="lastContact" type="date">
-    <label for="marResult">컨택 결과</label><textarea id="marResult" name="result" rows="4" maxlength="2000"></textarea>
-    <label for="marNext">다음 연락 예정일</label><input id="marNext" name="nextContact" type="date">
-    <div></div><div><button type="submit" class="chip on" disabled>저장</button></div>
-    <p role="status" style="grid-column:1/-1">기록을 불러오는 중입니다.</p>`;
-  host.replaceChildren(form);
-  const message = form.querySelector('[role="status"]');
-  const save = form.querySelector('[type="submit"]');
-  let revision;
+  const section = document.createElement("section");
+  host.replaceChildren(section);
+  section.textContent = "기록을 불러오는 중입니다.";
+  let record;
   try {
     const response = await marathonContactRequest(target.id);
     if (!response.ok) throw Error();
-    const record = await response.json();
-    revision = record.revision;
-    for (const key of ["status", "lastContact", "result", "nextContact"]) form.elements[key].value = record[key];
-    message.textContent = "";
-    save.disabled = false;
+    record = await response.json();
   } catch {
-    message.textContent = "기록을 불러오지 못했어요. 패널을 다시 열어주세요.";
+    section.textContent = "기록을 불러오지 못했어요. 패널을 다시 열어주세요.";
     return;
   }
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    save.disabled = true;
-    message.textContent = "저장 중입니다.";
-    try {
-      const body = JSON.stringify({...Object.fromEntries(new FormData(form)), revision});
-      const response = await marathonContactRequest(target.id,{method:"PUT",headers:{"Content-Type":"application/json"},body});
-      if (response.status === 409) throw Error("다른 팀원이 먼저 저장했어요. 패널을 다시 열어 최신 기록을 확인해주세요.");
-      if (!response.ok) throw Error("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
-      const record = await response.json();
-      revision = record.revision;
-      target.contactStatus = record.status;
-      document.querySelectorAll(`[data-marathon-target="${target.id}"]`).forEach(button => {
-        const badge = button.parentElement.querySelector(".ct-badge");
-        if (!badge) return;
-        badge.textContent = record.status;
-        badge.className = "ct-badge ct-" + ({"진행 중":"active","보류":"hold","종료":"closed"}[record.status] || "new");
-      });
-      message.textContent = "저장했습니다.";
-    } catch (error) {
-      message.textContent = error.message;
-    } finally {
-      save.disabled = false;
-    }
+  target.contactStatus = record.status;
+  document.querySelectorAll(`[data-marathon-target="${target.id}"]`).forEach(button => {
+    const badge = button.parentElement.querySelector(".ct-badge");
+    badge.textContent = record.status;
+    badge.className = "ct-badge ct-" + ({"진행 중":"active","보류":"hold","종료":"closed"}[record.status] || "new");
   });
+  const allTargets = Object.values(MARATHON_TARGETS).flat();
+  const nextTarget = allTargets[allTargets.findIndex(item => item.id === target.id) + 1];
+  const fields = [
+    ["제안 대회", target.race],
+    ["후원·제안 상태", target.status],
+    ["최신 컨택 상태", record.status],
+    ["다음 연락 예정일", record.nextContact || "미기록"]
+  ];
+  section.innerHTML = `<dl class="fields">${fields.map(([label,value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
+    <div class="p-sec">컨택 이력</div><div class="marathon-history-actions">
+      <button type="button" class="chip on" data-contact-add>＋ 새 컨택 추가</button>
+      ${nextTarget ? '<button type="button" class="chip" data-next-company>다음 기업</button>' : ""}
+    </div><p role="status" data-history-message></p><div data-contact-form></div>
+    <div data-contact-list>${(record.history || []).map(entry =>
+      `<article class="contact-box"><div class="ct-row"><b>${esc(entry.status)}</b><span>${esc(entry.lastContact || "연락일 미기록")}</span></div>
+        <p style="white-space:pre-wrap">${esc(entry.result || "결과 미기록")}</p>
+        ${entry.nextContact ? `<p>다음 연락 ${esc(entry.nextContact)}</p>` : ""}
+        <button type="button" class="chip" data-edit-entry="${esc(entry.entryId)}">수정</button></article>`).join("") || '<p>아직 등록된 컨택이 없어요.</p>'}</div>`;
+  section.querySelector("[data-contact-add]").addEventListener("click", () => showForm());
+  section.querySelector("[data-next-company]")?.addEventListener("click", () => openMarathonTarget(nextTarget.id));
+  for (const edit of section.querySelectorAll("[data-edit-entry]")) {
+    edit.addEventListener("click", () => showForm(record.history.find(entry => entry.entryId === edit.dataset.editEntry)));
+  }
+  function showForm(entry) {
+    const container = section.querySelector("[data-contact-form]");
+    const form = document.createElement("form");
+    form.className = "fields marathon-edit-form";
+    const entryId = entry?.entryId || crypto.randomUUID();
+    form.innerHTML = `<label for="marStatus">컨택 상태</label><select id="marStatus" name="status">${["미기록","컨택 전","진행 중","보류","종료"].map(status => `<option>${status}</option>`).join("")}</select>
+      <label for="marLast">최근 컨택일</label><input id="marLast" name="lastContact" type="date">
+      <label for="marResult">컨택 결과</label><textarea id="marResult" name="result" rows="4" maxlength="2000"></textarea>
+      <label for="marNext">다음 연락 예정일</label><input id="marNext" name="nextContact" type="date">
+      <button type="button" class="chip" data-cancel>취소</button><button type="submit" class="chip on">저장</button>
+      <p role="status" style="grid-column:1/-1"></p>`;
+    container.replaceChildren(form);
+    const initial = entry || {status:record.status === "미기록" ? "진행 중" : record.status,lastContact:"",result:"",nextContact:""};
+    for (const key of ["status", "lastContact", "result", "nextContact"]) form.elements[key].value = initial[key];
+    form.querySelector("[data-cancel]").addEventListener("click", () => container.replaceChildren());
+    form.elements.status.focus();
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      const message = form.querySelector('[role="status"]');
+      submit.disabled = true;
+      message.textContent = "저장 중입니다.";
+      try {
+        const body = JSON.stringify({...Object.fromEntries(new FormData(form)),entryId,revision:entry?.revision || 0});
+        const response = await marathonContactRequest(target.id,{method:entry?"PUT":"POST",headers:{"Content-Type":"application/json"},body});
+        if (response.status === 409) throw Error("다른 팀원이 먼저 수정했어요. 패널을 다시 열어주세요.");
+        if (!response.ok) throw Error("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
+        if (!section.isConnected) return;
+        await renderMarathonContactForm(target);
+        host.querySelector("[data-history-message]")?.append("저장했습니다. ＋ 버튼으로 다음 컨택을 추가할 수 있어요.");
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
 }
 async function openMarathonEditLink() {
   if (!/^[0-9a-f]{64}$/.test(marathonEditKey || "")) return;
