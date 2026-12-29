@@ -139,7 +139,9 @@ const events = [
   {"id":125,"company":"제주항공","industry":"관광·항공","industryRaw":"항공·여행","title":"인천–센다이 신규 취항","issueType":"사업 확장 / 신규 진출","scope":"기업","periodRaw":"2027.01.08","description":"• 인천–센다이 신규 취항 (주 3회)","opportunity":"취항 특가와 신규 노선 고지","sources":[{"label":"리서치 출처","url":"https://www.segye.com/newsView/20261023509636"}],"sheets":["2027 이슈 추가 리서치"],"periodType":"date","month":1,"day":8,"quarter":"Q1","half":"H1"},
   {"id":126,"company":"공연기획사 미확인","industry":"엔터테인먼트","industryRaw":"문화·콘텐츠","title":"요네즈 켄시 내한 공연","issueType":"스포츠 / 문화","scope":"기업","periodRaw":"2027.01.14~01.17","description":"• 요네즈 켄시 내한 공연 3회 (인스파이어 아레나)","opportunity":"공연 일정과 예매 안내","sources":[{"label":"리서치 출처","url":"https://sports.khan.co.kr/en/article/202610170100007"}],"sheets":["2027 이슈 추가 리서치"],"periodType":"range","month":1,"day":14,"endYear":2027,"endMonth":1,"endDay":17,"quarter":"Q1","half":"H1"},
   {"id":127,"company":"넷마블","industry":"게임","industryRaw":"게임","title":"1분기 신작 게임 3종 출시","issueType":"게임 / 콘텐츠 출시","scope":"기업","periodRaw":"2027년 1분기","description":"• '샹그릴라 프론티어'·'나 혼자만 레벨업: 카르마'·'WB 올스타 키우기' 1분기 출시 (2027년 신작 13종)","opportunity":"신작별 사전등록과 출시 주간 홍보","sources":[{"label":"리서치 출처","url":"https://m.ddaily.co.kr/page/view/2026110518064568678"}],"sheets":["2027 이슈 추가 리서치"],"periodType":"quarter","quarter":"Q1","half":"H1"},
-  {"id":128,"company":"워터홀컴퍼니 (수입·배급)","industry":"엔터테인먼트","industryRaw":"문화·콘텐츠","title":"유포테이블 신작 ‘마법사의 밤’ 국내 개봉","issueType":"게임 / 콘텐츠 출시","scope":"기업","periodRaw":"2027.02","description":"• 유포테이블('귀멸의 칼날' 제작사) 신작 '마법사의 밤' 국내 개봉","opportunity":"개봉 주간 예고편과 예매 고지","sources":[{"label":"리서치 출처","url":"https://tvreport.co.kr/entertainment/article/1096174/"}],"sheets":["2027 이슈 추가 리서치"],"periodType":"month","month":2,"quarter":"Q1","half":"H1"}
+  {"id":128,"company":"워터홀컴퍼니 (수입·배급)","industry":"엔터테인먼트","industryRaw":"문화·콘텐츠","title":"유포테이블 신작 ‘마법사의 밤’ 국내 개봉","issueType":"게임 / 콘텐츠 출시","scope":"기업","periodRaw":"2027.02","description":"• 유포테이블('귀멸의 칼날' 제작사) 신작 '마법사의 밤' 국내 개봉","opportunity":"개봉 주간 예고편과 예매 고지","sources":[{"label":"리서치 출처","url":"https://tvreport.co.kr/entertainment/article/1096174/"}],"sheets":["2027 이슈 추가 리서치"],"periodType":"month","month":2,"quarter":"Q1","half":"H1"},
+  {"id":129,"company":"서울마라톤 사무국","title":"서울마라톤 (동아)","scope":"행사","industry":"행사·공공","issueType":"스포츠 / 문화","periodType":"date","month":3,"day":21,"quarter":"Q1","half":"H1","periodRaw":"2027.03.21","description":"• 대회 공식 안내 기준","sources":[{"label":"공식 대회 안내","url":"https://www.seoul-marathon.com/96"}]},
+  {"id":130,"company":"서울특별시·조선일보사·서울시체육회","title":"서울하프마라톤","scope":"행사","industry":"행사·공공","issueType":"스포츠 / 문화","periodType":"date","month":4,"day":25,"quarter":"Q2","half":"H1","periodRaw":"2027.04.25 (개최 계획)","description":"• 서울시 개최 계획 기준. 대회 세부 요강 추후 확인","sources":[{"label":"서울시 개최 계획 인용","url":"https://www.everytrail.co.kr/marathon/seoul-half-marathon-2027"}]}
 
 
 ];
@@ -749,6 +751,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
       <button data-view="quarter">분기별</button>
       <button data-view="month" class="on">월별</button>
       <button data-view="agency">대행사별</button>
+      <button data-view="marathon">마라톤</button>
     </div>
     <span class="result-count" id="resultCount"></span>
     <div class="search" id="searchBox">
@@ -1771,7 +1774,20 @@ function renderUpcoming() {
   const cards = sorted.length ? `<div class="evgrid">${sorted.map(e => evCard(e)).join("")}</div>` : emptyHTML();
   $("mainBody").innerHTML = `<div class="card-b"><div class="mlayout">${side}<div>${cards}</div></div></div>`;
 }
-const VIEWS = { annual: renderAnnual, quarter: renderQuarter, month: renderMonth, industry: renderIndustry, agency: renderAgency };
+const MARATHON_RACES = [{"name":"서울마라톤 (동아)","info":[3,21,"https://www.seoul-marathon.com/96","공식 대회 안내","서울마라톤 사무국"]},{"name":"서울하프마라톤","info":[4,25,"https://www.everytrail.co.kr/marathon/seoul-half-marathon-2027","서울시 개최 계획 인용","서울특별시·조선일보사·서울시체육회"],"sponsor":"프로스펙스"},{"name":"뉴발란스 하프 레이스"},{"name":"MBN 서울마라톤"},{"name":"JTBC 서울마라톤"},{"name":"YTN 서울투어마라톤"},{"name":"런서울런"},{"name":"더레이스 서울 21K"},{"name":"서울달리기 (동아)","sponsor":"푸마"},{"name":"런앤에스프레소 10K"}];
+function renderMarathon() {
+  $("mainTitle").textContent = "2027 마라톤";
+  $("mainSub").textContent = "대회 일정과 후원 현황";
+  $("mainLegend").innerHTML = "";
+  const cards = MARATHON_RACES.map(race => {
+    const date = race.info ? `${race.info[0]}월 ${race.info[1]}일${race.info[0] === 4 ? " · 개최 계획" : ""}` : "2027 일정 확인 중";
+    const sponsor = race.sponsor ? `<div class="ds">2027 후원 · ${esc(race.sponsor)} <small>(리서치 자료 기준)</small></div>` : "";
+    const source = race.info ? `<div class="meta"><a href="${esc(race.info[2])}" target="_blank" rel="noopener noreferrer">${esc(race.info[3])} ↗</a></div>` : "";
+    return `<article class="ev"><div class="r1"><span class="co">${esc(race.name)}</span><span class="when">${esc(date)}</span></div>${sponsor}${source}</article>`;
+  }).join("");
+  $("mainBody").innerHTML = `<div class="card-b"><div class="evgrid">${cards}</div></div>`;
+}
+const VIEWS = { marathon: renderMarathon, annual: renderAnnual, quarter: renderQuarter, month: renderMonth, industry: renderIndustry, agency: renderAgency };
 function render() {
   renderToday = todayUTC();
   filtered = events.filter(e => matches(e));
