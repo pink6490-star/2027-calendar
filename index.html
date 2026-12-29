@@ -644,6 +644,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
 .ct-hold,.ct-follow{background:#fef3c7;color:#78350f}.ct-closed{background:#dcfce7;color:#14532d}
 .ct-deadline{background:#ede9fe;color:#4c1d95}.ct-follow-list{display:grid;justify-items:start;gap:6px}
 .marathon-targets{margin-top:10px;color:var(--text)}
+.marathon-target-button{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .marathon-targets summary{cursor:pointer;color:var(--accent);font-weight:700}
 .marathon-targets ul{list-style:none;margin:6px 0 0;padding:0}
 .marathon-targets li{padding:7px 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
@@ -1783,251 +1784,403 @@ const MARATHON_RACES = [{"name":"서울마라톤 (동아)","info":[3,21,"https:/
 const MARATHON_TARGETS = {
   "뉴발란스 하프 레이스": [
     {
-      "company": "뉴발란스",
+      "id": 1,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "자체 대회"
+      "company": "뉴발란스",
+      "status": "자체 대회",
+      "race": "뉴발란스 하프 레이스",
+      "contactStatus": "미기록"
     }
   ],
   "봄·가을 대회 공통": [
     {
+      "id": 2,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "온 (On Running)",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 3,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "나이키",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 6,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "언더아머",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 10,
+      "industry": "아웃도어 (트레일)",
       "company": "코오롱스포츠",
-      "industry": "아웃도어 (트레일)",
-      "status": "2025 후원"
+      "status": "2025 후원",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 12,
+      "industry": "아웃도어 (트레일)",
       "company": "K2 / 블랙야크",
-      "industry": "아웃도어 (트레일)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 13,
+      "industry": "스포츠 워치 / 테크",
       "company": "삼성전자 (갤럭시 워치)",
-      "industry": "스포츠 워치 / 테크",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 14,
+      "industry": "스포츠 워치 / 테크",
       "company": "애플",
-      "industry": "스포츠 워치 / 테크",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 15,
+      "industry": "단백질 / 회복식품",
       "company": "빙그레 (더단백)",
-      "industry": "단백질 / 회복식품",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 16,
+      "industry": "건강기능식품 / 젤",
       "company": "KGC인삼공사 (정관장)",
-      "industry": "건강기능식품 / 젤",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
-      "company": "올리브영",
+      "id": 21,
       "industry": "뷰티 / 선케어",
-      "status": "신규 제안"
+      "company": "올리브영",
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 24,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "아식스",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "다른 대회 후원"
+      "status": "다른 대회 후원",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 25,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "써코니 (Saucony)",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 26,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "브룩스 (Brooks)",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 27,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "호카 (HOKA)",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 28,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "씨엘르 애슬레틱스 (Ciele)",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 29,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "젝시믹스",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "다른 대회 후원"
+      "status": "다른 대회 후원",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
+      "id": 30,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "안다르",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
-      "company": "살로몬",
+      "id": 34,
       "industry": "아웃도어 (트레일)",
-      "status": "신규 제안"
+      "company": "살로몬",
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
-      "company": "칼로바이",
+      "id": 41,
       "industry": "단백질 / 회복식품",
-      "status": "신규 제안"
+      "company": "칼로바이",
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     },
     {
-      "company": "코오롱제약 (퍼펙트파워젤)",
+      "id": 42,
       "industry": "건강기능식품 / 젤",
-      "status": "신규 제안"
+      "company": "코오롱제약 (퍼펙트파워젤)",
+      "status": "신규 제안",
+      "race": "봄·가을 대회 공통",
+      "contactStatus": "미기록"
     }
   ],
   "MBN 서울마라톤": [
     {
+      "id": 4,
+      "industry": "스포츠 브랜드 (러닝)",
       "company": "룰루레몬",
-      "industry": "스포츠 브랜드 (러닝)",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "MBN 서울마라톤",
+      "contactStatus": "미기록"
     },
     {
-      "company": "올포유",
+      "id": 8,
       "industry": "패션 / 의류",
-      "status": "2026 후원"
+      "company": "올포유",
+      "status": "2026 후원",
+      "race": "MBN 서울마라톤",
+      "contactStatus": "미기록"
     },
     {
-      "company": "형지엘리트 (윌비플레이)",
+      "id": 32,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "2025 후원"
+      "company": "형지엘리트 (윌비플레이)",
+      "status": "2025 후원",
+      "race": "MBN 서울마라톤",
+      "contactStatus": "미기록"
     },
     {
-      "company": "일동후디스 (하이뮨)",
+      "id": 40,
       "industry": "단백질 / 회복식품",
-      "status": "2026 후원"
+      "company": "일동후디스 (하이뮨)",
+      "status": "2026 후원",
+      "race": "MBN 서울마라톤",
+      "contactStatus": "미기록"
     }
   ],
   "서울마라톤 (동아)": [
     {
-      "company": "아디다스",
+      "id": 5,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "2026 후원"
+      "company": "아디다스",
+      "status": "2026 후원",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 17,
+      "industry": "건강기능식품 / 젤",
       "company": "에이스바이옴",
-      "industry": "건강기능식품 / 젤",
-      "status": "2026 후원"
+      "status": "2026 후원",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 19,
+      "industry": "뷰티 / 선케어",
       "company": "아모레퍼시픽 (헤라)",
-      "industry": "뷰티 / 선케어",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 20,
+      "industry": "뷰티 / 선케어",
       "company": "로레알 (라로슈포제)",
-      "industry": "뷰티 / 선케어",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 35,
+      "industry": "스포츠 워치 / 테크",
       "company": "가민 (GARMIN)",
-      "industry": "스포츠 워치 / 테크",
-      "status": "2026 후원"
+      "status": "2026 후원",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 36,
+      "industry": "스포츠 워치 / 테크",
       "company": "코로스 (COROS)",
-      "industry": "스포츠 워치 / 테크",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 37,
+      "industry": "스포츠 아이웨어",
       "company": "오클리 (Oakley)",
-      "industry": "스포츠 아이웨어",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
+      "id": 38,
+      "industry": "스포츠 아이웨어",
       "company": "루디프로젝트",
-      "industry": "스포츠 아이웨어",
-      "status": "신규 제안"
+      "status": "신규 제안",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
-      "company": "아미노바이탈",
+      "id": 43,
       "industry": "건강기능식품 / 젤",
-      "status": "2026 후원"
+      "company": "아미노바이탈",
+      "status": "2026 후원",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     },
     {
-      "company": "잠스트",
+      "id": 44,
       "industry": "스포츠 보호대",
-      "status": "2026 후원"
+      "company": "잠스트",
+      "status": "2026 후원",
+      "race": "서울마라톤 (동아)",
+      "contactStatus": "미기록"
     }
   ],
   "JTBC 서울마라톤": [
     {
-      "company": "데상트",
+      "id": 7,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "2026 후원"
+      "company": "데상트",
+      "status": "2026 후원",
+      "race": "JTBC 서울마라톤",
+      "contactStatus": "미기록"
     }
   ],
   "YTN 서울투어마라톤": [
     {
-      "company": "무신사",
+      "id": 9,
       "industry": "패션 / 의류",
-      "status": "2026 후원"
+      "company": "무신사",
+      "status": "2026 후원",
+      "race": "YTN 서울투어마라톤",
+      "contactStatus": "미기록"
     },
     {
-      "company": "매일유업 (셀렉스)",
+      "id": 39,
       "industry": "단백질 / 회복식품",
-      "status": "2026 후원"
+      "company": "매일유업 (셀렉스)",
+      "status": "2026 후원",
+      "race": "YTN 서울투어마라톤",
+      "contactStatus": "미기록"
     }
   ],
   "런서울런": [
     {
-      "company": "노스페이스",
+      "id": 11,
       "industry": "아웃도어 (트레일)",
-      "status": "2026 후원"
+      "company": "노스페이스",
+      "status": "2026 후원",
+      "race": "런서울런",
+      "contactStatus": "미기록"
     },
     {
-      "company": "코카콜라 (파워에이드)",
+      "id": 22,
       "industry": "음료 / 식음료",
-      "status": "다른 대회 후원"
+      "company": "코카콜라 (파워에이드)",
+      "status": "다른 대회 후원",
+      "race": "런서울런",
+      "contactStatus": "미기록"
     }
   ],
   "더레이스 서울 21K": [
     {
-      "company": "일동헬스케어",
+      "id": 18,
       "industry": "건강기능식품 / 젤",
-      "status": "2026 후원"
+      "company": "일동헬스케어",
+      "status": "2026 후원",
+      "race": "더레이스 서울 21K",
+      "contactStatus": "미기록"
     }
   ],
   "서울달리기 (동아)": [
     {
-      "company": "푸마",
+      "id": 23,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "2027 확정"
+      "company": "푸마",
+      "status": "2027 확정",
+      "race": "서울달리기 (동아)",
+      "contactStatus": "미기록"
     }
   ],
   "서울하프마라톤": [
     {
-      "company": "프로스펙스",
+      "id": 31,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "2027 확정"
+      "company": "프로스펙스",
+      "status": "2027 확정",
+      "race": "서울하프마라톤",
+      "contactStatus": "미기록"
     }
   ],
   "런앤에스프레소 10K": [
     {
-      "company": "휠라 (FILA)",
+      "id": 33,
       "industry": "스포츠 브랜드 (러닝)",
-      "status": "자체 대회"
+      "company": "휠라 (FILA)",
+      "status": "자체 대회",
+      "race": "런앤에스프레소 10K",
+      "contactStatus": "미기록"
     }
   ]
 };
+const MARATHON_TARGET_BY_ID = new Map(Object.values(MARATHON_TARGETS).flat().map(target => [target.id, target]));
+function openMarathonTarget(id) {
+  const target = MARATHON_TARGET_BY_ID.get(Number(id));
+  if (!target) return;
+  panelStack = [];
+  const statusClass = { "진행 중": "active", "보류": "hold", "종료": "closed" }[target.contactStatus] || "new";
+  const fields = [
+    ["제안 대회", target.race],
+    ["후원·제안 상태", target.status],
+    ["컨택 상태", target.contactStatus],
+    ["최근 컨택일", target.lastContact || "미기록"],
+    ["컨택 결과", target.result || "미기록"],
+    ["다음 연락 예정일", target.nextContact || "미기록"]
+  ];
+  $("pHead").innerHTML = `<button class="p-close" data-action="close" aria-label="닫기">✕</button><div class="p-co">${esc(target.company)}</div><div class="p-title">${esc(target.industry)} · 마라톤</div>`;
+  $("pBody").innerHTML = `<div class="p-sec">컨택 기록</div><dl class="fields">${fields.map(([label, value]) =>
+    `<dt>${esc(label)}</dt><dd>${label === "컨택 상태" ? `<span class="ct-badge ct-${statusClass}">${esc(value)}</span>` : esc(value)}</dd>`).join("")}</dl>`;
+  $("pBody").scrollTop = 0;
+  showPanel();
+}
 function marathonTargetList(name) {
   const targets = MARATHON_TARGETS[name] || [];
   return `<details class="marathon-targets"><summary>타깃 기업 ${targets.length}건</summary><ul>${targets.map(target =>
-    `<li><b>${esc(target.company)}</b><span>${esc(target.industry)} · ${esc(target.status)}</span></li>`).join("")}</ul></details>`;
+    `<li><button type="button" class="marathon-target-button" data-marathon-target="${target.id}">${esc(target.company)}</button><span>${esc(target.industry)} · ${esc(target.status)}</span><span class="ct-badge ct-${({ "진행 중": "active", "보류": "hold", "종료": "closed" })[target.contactStatus] || "new"}">${esc(target.contactStatus)}</span></li>`).join("")}</ul></details>`;
 }
 function renderMarathon() {
   $("mainTitle").textContent = "2027 마라톤";
@@ -2062,6 +2215,7 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("button, [data-period-set], [data-ind-toggle], [data-type-toggle], [data-heat], [data-sort], tr.row, #overlay");
   if (!t) return;
   const d = t.dataset;
+  if (d.marathonTarget) return openMarathonTarget(d.marathonTarget);
   if (t.id === "overlay") return closePanel();
   if (d.action === "close") return closePanel();
   if (d.action === "back") { panelStack.pop(); const top = panelStack[panelStack.length - 1]; if (top?.type === "list") openList(top.title, top.ids.map(i => BY_ID.get(i)), false); else closePanel(); return; }
