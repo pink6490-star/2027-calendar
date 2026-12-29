@@ -643,6 +643,11 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
 .ct-new{background:#eceff3;color:#374151}.ct-active{background:#dbeafe;color:#1e40af}
 .ct-hold,.ct-follow{background:#fef3c7;color:#78350f}.ct-closed{background:#dcfce7;color:#14532d}
 .ct-deadline{background:#ede9fe;color:#4c1d95}.ct-follow-list{display:grid;justify-items:start;gap:6px}
+.marathon-targets{margin-top:10px;color:var(--text)}
+.marathon-targets summary{cursor:pointer;color:var(--accent);font-weight:700}
+.marathon-targets ul{list-style:none;margin:6px 0 0;padding:0}
+.marathon-targets li{padding:7px 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.marathon-targets li span{color:var(--text-2);font-size:12px}
 </style>
 
 <!-- ===== Password Gate (added 2026-10-12) ===== -->
@@ -1775,17 +1780,267 @@ function renderUpcoming() {
   $("mainBody").innerHTML = `<div class="card-b"><div class="mlayout">${side}<div>${cards}</div></div></div>`;
 }
 const MARATHON_RACES = [{"name":"서울마라톤 (동아)","info":[3,21,"https://www.seoul-marathon.com/96","공식 대회 안내","서울마라톤 사무국"]},{"name":"서울하프마라톤","info":[4,25,"https://www.everytrail.co.kr/marathon/seoul-half-marathon-2027","서울시 개최 계획 인용","서울특별시·조선일보사·서울시체육회"],"sponsor":"프로스펙스"},{"name":"뉴발란스 하프 레이스"},{"name":"MBN 서울마라톤"},{"name":"JTBC 서울마라톤"},{"name":"YTN 서울투어마라톤"},{"name":"런서울런"},{"name":"더레이스 서울 21K"},{"name":"서울달리기 (동아)","sponsor":"푸마"},{"name":"런앤에스프레소 10K"}];
+const MARATHON_TARGETS = {
+  "뉴발란스 하프 레이스": [
+    {
+      "company": "뉴발란스",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "자체 대회"
+    }
+  ],
+  "봄·가을 대회 공통": [
+    {
+      "company": "온 (On Running)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "나이키",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "언더아머",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "코오롱스포츠",
+      "industry": "아웃도어 (트레일)",
+      "status": "2025 후원"
+    },
+    {
+      "company": "K2 / 블랙야크",
+      "industry": "아웃도어 (트레일)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "삼성전자 (갤럭시 워치)",
+      "industry": "스포츠 워치 / 테크",
+      "status": "신규 제안"
+    },
+    {
+      "company": "애플",
+      "industry": "스포츠 워치 / 테크",
+      "status": "신규 제안"
+    },
+    {
+      "company": "빙그레 (더단백)",
+      "industry": "단백질 / 회복식품",
+      "status": "신규 제안"
+    },
+    {
+      "company": "KGC인삼공사 (정관장)",
+      "industry": "건강기능식품 / 젤",
+      "status": "신규 제안"
+    },
+    {
+      "company": "올리브영",
+      "industry": "뷰티 / 선케어",
+      "status": "신규 제안"
+    },
+    {
+      "company": "아식스",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "다른 대회 후원"
+    },
+    {
+      "company": "써코니 (Saucony)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "브룩스 (Brooks)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "호카 (HOKA)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "씨엘르 애슬레틱스 (Ciele)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "젝시믹스",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "다른 대회 후원"
+    },
+    {
+      "company": "안다르",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "살로몬",
+      "industry": "아웃도어 (트레일)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "칼로바이",
+      "industry": "단백질 / 회복식품",
+      "status": "신규 제안"
+    },
+    {
+      "company": "코오롱제약 (퍼펙트파워젤)",
+      "industry": "건강기능식품 / 젤",
+      "status": "신규 제안"
+    }
+  ],
+  "MBN 서울마라톤": [
+    {
+      "company": "룰루레몬",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "신규 제안"
+    },
+    {
+      "company": "올포유",
+      "industry": "패션 / 의류",
+      "status": "2026 후원"
+    },
+    {
+      "company": "형지엘리트 (윌비플레이)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "2025 후원"
+    },
+    {
+      "company": "일동후디스 (하이뮨)",
+      "industry": "단백질 / 회복식품",
+      "status": "2026 후원"
+    }
+  ],
+  "서울마라톤 (동아)": [
+    {
+      "company": "아디다스",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "2026 후원"
+    },
+    {
+      "company": "에이스바이옴",
+      "industry": "건강기능식품 / 젤",
+      "status": "2026 후원"
+    },
+    {
+      "company": "아모레퍼시픽 (헤라)",
+      "industry": "뷰티 / 선케어",
+      "status": "신규 제안"
+    },
+    {
+      "company": "로레알 (라로슈포제)",
+      "industry": "뷰티 / 선케어",
+      "status": "신규 제안"
+    },
+    {
+      "company": "가민 (GARMIN)",
+      "industry": "스포츠 워치 / 테크",
+      "status": "2026 후원"
+    },
+    {
+      "company": "코로스 (COROS)",
+      "industry": "스포츠 워치 / 테크",
+      "status": "신규 제안"
+    },
+    {
+      "company": "오클리 (Oakley)",
+      "industry": "스포츠 아이웨어",
+      "status": "신규 제안"
+    },
+    {
+      "company": "루디프로젝트",
+      "industry": "스포츠 아이웨어",
+      "status": "신규 제안"
+    },
+    {
+      "company": "아미노바이탈",
+      "industry": "건강기능식품 / 젤",
+      "status": "2026 후원"
+    },
+    {
+      "company": "잠스트",
+      "industry": "스포츠 보호대",
+      "status": "2026 후원"
+    }
+  ],
+  "JTBC 서울마라톤": [
+    {
+      "company": "데상트",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "2026 후원"
+    }
+  ],
+  "YTN 서울투어마라톤": [
+    {
+      "company": "무신사",
+      "industry": "패션 / 의류",
+      "status": "2026 후원"
+    },
+    {
+      "company": "매일유업 (셀렉스)",
+      "industry": "단백질 / 회복식품",
+      "status": "2026 후원"
+    }
+  ],
+  "런서울런": [
+    {
+      "company": "노스페이스",
+      "industry": "아웃도어 (트레일)",
+      "status": "2026 후원"
+    },
+    {
+      "company": "코카콜라 (파워에이드)",
+      "industry": "음료 / 식음료",
+      "status": "다른 대회 후원"
+    }
+  ],
+  "더레이스 서울 21K": [
+    {
+      "company": "일동헬스케어",
+      "industry": "건강기능식품 / 젤",
+      "status": "2026 후원"
+    }
+  ],
+  "서울달리기 (동아)": [
+    {
+      "company": "푸마",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "2027 확정"
+    }
+  ],
+  "서울하프마라톤": [
+    {
+      "company": "프로스펙스",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "2027 확정"
+    }
+  ],
+  "런앤에스프레소 10K": [
+    {
+      "company": "휠라 (FILA)",
+      "industry": "스포츠 브랜드 (러닝)",
+      "status": "자체 대회"
+    }
+  ]
+};
+function marathonTargetList(name) {
+  const targets = MARATHON_TARGETS[name] || [];
+  return `<details class="marathon-targets"><summary>타깃 기업 ${targets.length}건</summary><ul>${targets.map(target =>
+    `<li><b>${esc(target.company)}</b><span>${esc(target.industry)} · ${esc(target.status)}</span></li>`).join("")}</ul></details>`;
+}
 function renderMarathon() {
   $("mainTitle").textContent = "2027 마라톤";
-  $("mainSub").textContent = "대회 일정과 후원 현황";
+  $("mainSub").textContent = "대회 일정과 제안 타깃 기업 44건";
   $("mainLegend").innerHTML = "";
   const cards = MARATHON_RACES.map(race => {
     const date = race.info ? `${race.info[0]}월 ${race.info[1]}일${race.info[0] === 4 ? " · 개최 계획" : ""}` : "2027 일정 확인 중";
     const sponsor = race.sponsor ? `<div class="ds">2027 후원 · ${esc(race.sponsor)} <small>(리서치 자료 기준)</small></div>` : "";
     const source = race.info ? `<div class="meta"><a href="${esc(race.info[2])}" target="_blank" rel="noopener noreferrer">${esc(race.info[3])} ↗</a></div>` : "";
-    return `<article class="ev"><div class="r1"><span class="co">${esc(race.name)}</span><span class="when">${esc(date)}</span></div>${sponsor}${source}</article>`;
+    return `<article class="ev"><div class="r1"><span class="co">${esc(race.name)}</span><span class="when">${esc(date)}</span></div>${sponsor}${source}${marathonTargetList(race.name)}</article>`;
   }).join("");
-  $("mainBody").innerHTML = `<div class="card-b"><div class="evgrid">${cards}</div></div>`;
+  const common = "봄·가을 대회 공통";
+  $("mainBody").innerHTML = `<div class="card-b"><div class="evgrid">${cards}<article class="ev"><div class="r1"><span class="co">${common}</span></div>${marathonTargetList(common)}</article></div></div>`;
 }
 const VIEWS = { marathon: renderMarathon, annual: renderAnnual, quarter: renderQuarter, month: renderMonth, industry: renderIndustry, agency: renderAgency };
 function render() {
