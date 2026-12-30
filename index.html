@@ -729,7 +729,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
   <form class="auth-card" id="authForm" autocomplete="off">
     <div class="auth-eyebrow">AUTHORIZED ACCESS</div>
     <h1 id="authTitle">2027 주요 이슈 캘린더</h1>
-    <p class="auth-desc">비밀번호를 입력하면 대시보드에 접속할 수 있습니다.</p>
+    <p class="auth-desc">캘린더를 열려면 비밀번호를 입력하세요. 컨택 기록을 편집하려면 팀 공용 비밀번호를 사용하세요.</p>
     <label class="auth-label" for="authPassword">Password</label>
     <div class="auth-input-wrap">
       <input id="authPassword" type="password" inputmode="text" autocomplete="current-password" placeholder="비밀번호 입력" aria-describedby="authError" autofocus>
@@ -2306,54 +2306,57 @@ function rememberMarathonKey(key) {
   marathonEditEnabled = true;
   try { sessionStorage.setItem(marathonKeyStorage,key); } catch {}
 }
+async function authenticateMarathonPassword(password) {
+  const response = await fetch(new URL("/api/edit-session",marathonApi), {
+    method:"POST", credentials:"omit", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({password})
+  });
+  if (response.status === 401) return false;
+  if (!response.ok) throw Error();
+  const session = await response.json();
+  if (!/^[a-f0-9-]{72}$/i.test(session.token || "")) throw Error();
+  rememberMarathonKey(session.token);
+  return true;
+}
 function renderMarathonUnlock(target) {
   const form = document.createElement("form");
   form.className = "marathon-edit-form";
   form.hidden = true;
-  form.innerHTML = `<label for="mar-edit-url">팀 편집 링크</label>
-    <input id="mar-edit-url" name="teamLink" type="password" autocomplete="off" required>
+  form.innerHTML = `<label for="mar-edit-password">팀 공용 비밀번호</label>
+    <input id="mar-edit-password" name="password" type="password" autocomplete="current-password" required>
     <button class="chip on" type="submit">편집 열기</button><p role="status"></p>`;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "chip on";
   button.textContent = "컨택 기록 편집";
+  button.setAttribute("aria-expanded","false");
   button.addEventListener("click", () => {
     form.hidden = !form.hidden;
     button.setAttribute("aria-expanded", String(!form.hidden));
-    if (!form.hidden) form.elements.teamLink.focus();
+    if (!form.hidden) form.elements.password.focus();
   });
-  button.setAttribute("aria-expanded","false");
   form.addEventListener("submit",async event => {
     event.preventDefault();
     const status = form.querySelector('[role="status"]');
     const submit = form.querySelector('[type="submit"]');
-    let key;
-    try {
-      const link = new URL(form.elements.teamLink.value.trim());
-      if (link.origin === location.origin && link.pathname === "/2027-calendar/") {
-        key = new URLSearchParams(link.hash.slice(1)).get("marathon-edit");
-      }
-    } catch {}
-    if (!/^[0-9a-f]{64}$/.test(key || "")) {
-      status.textContent = "팀에서 공유한 편집 링크 전체를 붙여 넣어주세요.";
-      return;
-    }
     submit.disabled = true;
     status.textContent = "편집 권한을 확인하는 중입니다.";
     try {
-      const response = await fetch(marathonApi + target.id,{credentials:"omit",headers:{Authorization:"Bearer " + key}});
-      if (!response.ok) throw Error();
-      rememberMarathonKey(key);
-      if (form.isConnected) openMarathonTarget(target.id);
+      if (await authenticateMarathonPassword(form.elements.password.value)) {
+        if (form.isConnected) openMarathonTarget(target.id);
+        return;
+      }
+      status.textContent = "팀 공용 비밀번호를 다시 확인해주세요.";
     } catch {
-      status.textContent = "편집 권한을 확인하지 못했어요. 팀 편집 링크를 다시 확인해주세요.";
+      status.textContent = "편집 권한을 확인하지 못했어요. 잠시 후 다시 시도해주세요.";
+    } finally {
       submit.disabled = false;
     }
   });
   $("pBody").append(button,form);
 }
 async function openMarathonEditLink() {
-  if (!/^[0-9a-f]{64}$/.test(marathonEditKey || "")) return;
+  if (!/^(?:[a-f0-9]{64}|[a-f0-9-]{72})$/i.test(marathonEditKey || "")) return;
   const id = Number(marathonEditParams.get("company")) || 31;
   if (!MARATHON_TARGET_BY_ID.has(id)) return;
   try {
@@ -2555,7 +2558,7 @@ loadAgencyOverrides();
     submit.textContent = "확인 중…";
     try {
       const hash = await sha256(input.value);
-      if (hash === AUTH_HASH) {
+      if (hash === AUTH_HASH || await authenticateMarathonPassword(input.value)) {
         unlock();
       } else {
         input.setAttribute("aria-invalid", "true");
