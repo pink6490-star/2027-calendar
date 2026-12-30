@@ -654,6 +654,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:1100px}
 .marathon-history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .marathon-edit-form{padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px}
 [data-contact-list] .contact-box{margin-bottom:8px}
+.marathon-delete{color:#9d2727;border-color:#e9b5b5}
+.marathon-delete-confirm{margin-top:8px;padding:10px;border:1px solid #e9b5b5;border-radius:8px}
 </style>
 
 <!-- ===== Password Gate (added 2026-10-12) ===== -->
@@ -2209,11 +2211,52 @@ async function renderMarathonContactForm(target) {
       `<article class="contact-box"><div class="ct-row"><b>${esc(entry.status)}</b><span>${esc(entry.lastContact || "연락일 미기록")}</span></div>
         <p style="white-space:pre-wrap">${esc(entry.result || "결과 미기록")}</p>
         ${entry.nextContact ? `<p>다음 연락 ${esc(entry.nextContact)}</p>` : ""}
-        <button type="button" class="chip" data-edit-entry="${esc(entry.entryId)}">수정</button></article>`).join("") || '<p>아직 등록된 컨택이 없어요.</p>'}</div>`;
+        <button type="button" class="chip" data-edit-entry="${esc(entry.entryId)}">수정</button>
+        <button type="button" class="chip marathon-delete" data-delete-entry="${esc(entry.entryId)}">삭제</button><div data-delete-confirm></div></article>`).join("") || '<p>아직 등록된 컨택이 없어요.</p>'}</div>`;
   section.querySelector("[data-contact-add]").addEventListener("click", () => showForm());
   section.querySelector("[data-next-company]")?.addEventListener("click", () => openMarathonTarget(nextTarget.id));
   for (const edit of section.querySelectorAll("[data-edit-entry]")) {
     edit.addEventListener("click", () => showForm(record.history.find(entry => entry.entryId === edit.dataset.editEntry)));
+  }
+  for (const remove of section.querySelectorAll("[data-delete-entry]")) {
+    remove.addEventListener("click", () => {
+      const entry = record.history.find(item => item.entryId === remove.dataset.deleteEntry);
+      const confirmation = remove.parentElement.querySelector("[data-delete-confirm]");
+      confirmation.innerHTML = `<div class="marathon-delete-confirm"><b>이 컨택 기록을 삭제할까요?</b>
+        <p>${esc(entry.lastContact || "연락일 미기록")} · ${esc(entry.status)}</p>
+        <p style="white-space:pre-wrap">${esc(entry.result || "결과 미기록")}</p>
+        <button type="button" class="chip" data-cancel-delete>취소</button>
+        <button type="button" class="chip marathon-delete" data-confirm-delete>기록 삭제</button>
+        <p role="status"></p></div>`;
+      const cancel = confirmation.querySelector("[data-cancel-delete]");
+      const confirmButton = confirmation.querySelector("[data-confirm-delete]");
+      cancel.addEventListener("click", () => { confirmation.replaceChildren(); remove.focus(); });
+      cancel.focus();
+      confirmButton.addEventListener("click", async () => {
+        confirmButton.disabled = true;
+        cancel.disabled = true;
+        remove.disabled = true;
+        const status = confirmation.querySelector('[role="status"]');
+        status.textContent = "삭제 중입니다.";
+        try {
+          const response = await marathonContactRequest(target.id, {
+            method:"DELETE", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({entryId:entry.entryId,revision:entry.revision})
+          });
+          if (response.status === 409) throw Error("기록이 이미 수정되었거나 삭제됐어요. 패널을 다시 열어 확인해주세요.");
+          if (!response.ok) throw Error("삭제하지 못했어요. 잠시 후 다시 시도해주세요.");
+          if (!section.isConnected) return;
+          await renderMarathonContactForm(target);
+          host.querySelector("[data-history-message]")?.append("컨택 기록 한 건을 삭제했습니다.");
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          confirmButton.disabled = false;
+          cancel.disabled = false;
+          remove.disabled = false;
+        }
+      });
+    });
   }
   function showForm(entry) {
     const container = section.querySelector("[data-contact-form]");
